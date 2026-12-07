@@ -2,3 +2,8 @@
 @media(max-width:1400px){.home-content{padding-left:28px;padding-right:28px}}
 /* Contrast-tuned secondary copy; preserve the quiet visual hierarchy without low-contrast microtext. */
 .home-eyebrow,.home-overline{color:#5d6b7e}.home-subtitle,.shortcut-text small,.category-count,.secondary-heading small,.home-data-note,.drawer-user small,.drawer-bottom small{color:#5c6b80}.shortcut-index{color:#66758a}.home-search input::placeholder{color:#66758a}.home-search kbd{color:#58677a}.dark .home-eyebrow,.dark .home-overline,.dark .home-subtitle,.dark .shortcut-text small,.dark .category-count,.dark .secondary-heading small,.dark .home-data-note,.dark .drawer-user small,.dark .drawer-bottom small{color:#b5c0ce}.dark .shortcut-index{color:#b2bdca}.dark .home-search input::placeholder{color:#aab6c5}
+/* Dark-theme foregrounds must remain readable on the dark shortcut surfaces. */
+.dark .shortcut-action,.dark .text-link,.dark .flip-trigger,.dark .category-see-all{color:#b7cbff}
+.dark .category-count,.dark .shortcut-index,.dark .home-eyebrow,.dark .home-overline{color:#aab6c8}
+/* Keep the daily workspace inside narrow safe-area-adjusted viewports. */
+@media(max-width:800px){.lifestyle-workspace{width:100%;max-width:100%;margin-inline:0;min-width:0;grid-template-columns:minmax(0,1fr);box-sizing:border-box}.lifestyle-workspace>*{min-width:0;max-width:100%}}
