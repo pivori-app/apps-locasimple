@@ -52,6 +52,20 @@ test('category flip and map controls respond; drawer navigation preserves browse
   await page.getByRole('button',{name:'Réinitialiser la vue'}).click();await expect(page.locator('.map-canvas')).toHaveAttribute('style',/--mock-zoom: 1/);
 });
 
+test('all main pages have no serious axe violations in light and dark themes at mobile width',async({page})=>{
+  const tags=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
+  for(const view of pages){
+    await page.setViewportSize({width:390,height:844});
+    for(const scheme of ['light','dark'] as const){
+      await page.emulateMedia({colorScheme:scheme});
+      await page.goto(`/${view.hash}`);
+      const result=await new AxeBuilder({page}).withTags(tags).analyze();
+      const serious=result.violations.filter(item=>item.impact==='critical'||item.impact==='serious');
+      expect(serious,`${view.hash} ${scheme}: ${JSON.stringify(serious.map(item=>({id:item.id,nodes:item.nodes.map(node=>({target:node.target,summary:node.failureSummary}))})))}`).toEqual([]);
+    }
+  }
+});
+
 test('home has no serious automated accessibility violations in light and dark themes',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/#home');
   const tags=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
