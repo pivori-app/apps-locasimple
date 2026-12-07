@@ -32,7 +32,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .workspace:has(.panel.sheet-full)>.map-panel .navigation-cta{bottom:calc(100% - 16px + 17px)}
   .workspace:has(.panel.sheet-peek)>.map-panel .navigation-cta{bottom:calc(min(22dvh,100% - 16px) + 17px)}
   .footer{padding-bottom:calc(78px + var(--safe-bottom))}
-  .delivery-workspace,.lifestyle-workspace{padding-left:max(14px,var(--safe-left));padding-right:max(14px,var(--safe-right));padding-bottom:calc(80px + var(--safe-bottom))}
+  .delivery-workspace,.lifestyle-workspace{width:100%;max-width:100%;min-width:0;grid-template-columns:minmax(0,1fr);margin-inline:0;box-sizing:border-box;padding-left:max(14px,var(--safe-left));padding-right:max(14px,var(--safe-right));padding-bottom:calc(80px + var(--safe-bottom))}.delivery-workspace>*,.lifestyle-workspace>*{min-width:0;max-width:100%}
   .delivery-map,.lifestyle-map{height:min(40dvh,420px);min-height:260px}
 }
 @media(max-width:380px){
