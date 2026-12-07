@@ -20,6 +20,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* Minimum readable foregrounds for small supporting text on neutral surfaces. */
 .brand-name small,.field-label,.category-select small,.open-navigation small,.panel-bottom>p{color:#526174}
 .dark .brand-name small,.dark .brand-name>span,.dark .field-label,.dark .eyebrow,.dark .category-select small,.dark .open-navigation small,.dark .panel-bottom>p{color:#c2ccda}
+.lifestyle-empty,.map-provider-empty{color:#526174}
+.map-provider-empty b{color:#334155}
+.dark .lifestyle-empty{color:#c2ccda}
+.dark .map-provider-empty{background:#111a28;color:#c2ccda}
+.dark .map-provider-empty b{color:#f1f5f9}
+.dark .map-provider-empty .maplibre-icon{color:#93c5fd}
 @media(max-width:800px){
   .topbar{padding-left:max(13px,var(--safe-left));padding-right:max(13px,var(--safe-right));padding-top:var(--safe-top);height:calc(65px + var(--safe-top));flex:none}
   .nav{top:calc(65px + var(--safe-top));padding-left:max(20px,var(--safe-left));padding-right:max(20px,var(--safe-right))}
