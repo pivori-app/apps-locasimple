@@ -1,0 +1,26 @@
+import { categories, categoryEntries } from '../catalog';
+import type { LngLat } from './providers';
+export type PoiCandidate={id:string;name:string;category:string;address:string|null;coordinate:LngLat;tags:Record<string,string>;source:'OpenStreetMap'};
+type PoiQuerySpec={label:string;tags:string[]};
+type QuerySelection={candidates:PoiQuerySpec[];propertyFilters:string[]};
+function selectionFor(labels:string[]):QuerySelection{const candidates:PoiQuerySpec[]=[];const propertyFilters:string[]=[];for(const label of [...new Set(labels)]){const group=categories.find(item=>item.name===label);const entry=categoryEntries.find(item=>item.label===label);const tags=group?.osm??entry?.osmTags??[];const availability=entry?.availability;const base=tags.filter(tag=>!['fee','delivery','takeaway'].includes(tag.split('=')[0]));const filters=tags.filter(tag=>['fee','delivery','takeaway'].includes(tag.split('=')[0]));if(availability==='property-filter'||(tags.length>0&&base.length===0))propertyFilters.push(...filters);else if(base.length)candidates.push({label,tags:base});}return {candidates,propertyFilters:[...new Set(propertyFilters)]}}
+const endpoint=import.meta.env.VITE_POI_API_URL as string|undefined;
+function selectedSpecs(labels:string[]):PoiQuerySpec[]{return selectionFor(labels).candidates;}
+export function buildOverpassQuery(center:LngLat,radiusMeters:number,labels:string[]):string{
+ if(!center.every(Number.isFinite)||center[0]<-180||center[0]>180||center[1]<-90||center[1]>90)throw new Error('Coordonnées de recherche invalides.');
+ if(!Number.isFinite(radiusMeters)||radiusMeters<100||radiusMeters>25000)throw new Error('Le rayon doit être compris entre 100 m et 25 km.');
+ const specs=selectedSpecs(labels);if(!specs.length)throw new Error('Cette catégorie n’a pas encore de correspondance cartographique exploitable.');
+ const unique=[...new Set(specs.flatMap(spec=>spec.tags))].slice(0,30);
+ const filters=unique.map(tag=>{const split=tag.indexOf('=');if(split<1)throw new Error('Correspondance de catégorie invalide.');const key=tag.slice(0,split),value=tag.slice(split+1);if(!/^[a-zA-Z0-9_:-]+$/.test(key)||! /^[a-zA-Z0-9_:+ -]+$/.test(value))throw new Error('Correspondance de catégorie invalide.');return `nwr(around:${Math.round(radiusMeters)},${center[1]},${center[0]})["${key}"="${value}"];`}).join('\n');
+ return `[out:json][timeout:20];\n(\n${filters}\n);\nout center tags;`;
+}
+function makeAddress(tags:Record<string,string>):string|null{
+ const street=[tags['addr:house_number'],tags['addr:street']].filter(Boolean).join(' ');const locality=[tags['addr:postcode'],tags['addr:city']||tags['addr:town']||tags['addr:village']].filter(Boolean).join(' ');return [street,locality].filter(Boolean).join(', ')||null;
+}
+export async function searchOsmPlaces(center:LngLat,radiusMeters:number,labels:string[],signal?:AbortSignal):Promise<PoiCandidate[]>{
+ if(!endpoint)throw new Error('La recherche de lieux n’est pas configurée. Ajoutez un endpoint Overpass autorisé dans VITE_POI_API_URL.');
+ const query=buildOverpassQuery(center,radiusMeters,labels);const url=endpoint.replace(/\/$/,'');
+ const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),25000);signal?.addEventListener('abort',()=>controller.abort(),{once:true});
+ try{const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8','Accept':'application/json'},body:new URLSearchParams({data:query}),signal:controller.signal});if(!response.ok)throw new Error(response.status===429?'Le service cartographique est momentanément très sollicité. Réessayez plus tard.':`La recherche cartographique a répondu ${response.status}.`);const body=await response.json() as {elements?:Array<{type:string;id:number;lat?:number;lon?:number;center?:{lat:number;lon:number};tags?:Record<string,string>}>};const filters=selectionFor(labels).propertyFilters;const elements=(Array.isArray(body.elements)?body.elements:[]).filter(element=>filters.every(filter=>{const split=filter.indexOf('=');return element.tags?.[filter.slice(0,split)]===filter.slice(split+1)}));const results:PoiCandidate[]=[];const seen=new Set<string>();for(const element of elements){const coordinate:LngLat|undefined=element.lon!==undefined&&element.lat!==undefined?[element.lon,element.lat]:element.center?[element.center.lon,element.center.lat]:undefined;if(!coordinate||!coordinate.every(Number.isFinite))continue;const tags=element.tags??{};const name=tags.name||tags['name:fr'];if(!name)continue;const dedupe=`${name.trim().toLocaleLowerCase('fr')}|${coordinate[0].toFixed(5)}|${coordinate[1].toFixed(5)}`;if(seen.has(dedupe))continue;seen.add(dedupe);const category=labels.find(label=>selectedSpecs([label]).some(spec=>spec.tags.some(tag=>{const [k,v]=tag.split('=');return tags[k]===v})))??labels[0];results.push({id:`osm:${element.type}:${element.id}`,name,category,address:makeAddress(tags),coordinate,tags,source:'OpenStreetMap'});if(results.length>=60)break}return results;
+ }catch(error){if(error instanceof DOMException&&error.name==='AbortError')throw new Error('La recherche cartographique a expiré. Réessayez avec un rayon plus petit.');throw error}finally{window.clearTimeout(timer)}
+}
