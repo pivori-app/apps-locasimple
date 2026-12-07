@@ -20,6 +20,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* Minimum readable foregrounds for small supporting text on neutral surfaces. */
 .brand-name small,.field-label,.category-select small,.open-navigation small,.panel-bottom>p{color:#526174}
 .dark .brand-name small,.dark .brand-name>span,.dark .field-label,.dark .eyebrow,.dark .category-select small,.dark .open-navigation small,.dark .panel-bottom>p{color:#c2ccda}
+.footer{background:var(--bg);color:#475569}.footer a,.footer>span:first-child{color:#475569}
 .lifestyle-empty,.map-provider-empty{color:#526174}
 .map-provider-empty b{color:#334155}
 .dark .lifestyle-empty{color:#c2ccda}
