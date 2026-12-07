@@ -35,6 +35,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .delivery-legend .legend-top b{color:#334155}
 .dark .delivery-panel .stop-entry>small,.dark .delivery-empty span,.dark .delivery-disclaimer,.dark .route-unavailable{color:#c2ccda}
 .dark .delivery-legend .legend-top b{color:#f1f5f9}
+.dark .legend-kicker{color:#c2ccda}
+.dark .legend-warning{color:#fbbf24}
 @media(max-width:800px){
   .topbar{padding-left:max(13px,var(--safe-left));padding-right:max(13px,var(--safe-right));padding-top:var(--safe-top);height:calc(65px + var(--safe-top));flex:none}
   .nav{top:calc(65px + var(--safe-top));padding-left:max(20px,var(--safe-left));padding-right:max(20px,var(--safe-right))}
