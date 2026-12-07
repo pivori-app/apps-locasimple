@@ -24,4 +24,4 @@ MapLibre GL JS is loaded for live routes only after an authorized style URL is c
 - `src/catalog.ts` — category catalogue source of truth (French labels, draft provider coverage)
 - `src/styles.css` — semantic responsive UI styling and dark mode
 - `.env.example` — public configuration placeholders only
-- `docs/` — implementation boundary and provider decisions
+- `docs/` — implementation boundary, provider decisions, responsive quality handoff and cross-platform QA plan (`docs/responsive-quality-handoff.md`)

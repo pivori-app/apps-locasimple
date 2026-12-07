@@ -24,3 +24,21 @@ Primary action: `#1D4ED8`; success `#15803D`; warning `#B45309`; error `#B91C1C`
 ## Components and states
 
 Implemented primitives are currently feature-scoped (buttons, fields, category chooser, chips, route cards, legend, MapLibre map, status selectors, local draft alerts). Loading, empty, error and partial states exist in the address/tour comparisons. A dedicated Storybook/gallery, full focus-state audit, touch-target audit and visual regression tests are outstanding.
+
+## Home dashboard and page-level implementation (2026-12-07)
+
+### Home dashboard
+
+`src/features/home/HomeDashboard.tsx` + `home.css` is the entry point. Desktop category grid uses four columns above 1000 px, three in the tablet range, and two on narrow mobile (one column only when a future content variant explicitly requires it); primary actions are three equal cards at desktop and stacked at <=700 px. At <=370 px, internal text and padding tighten without shrinking critical action affordances. The drawer is <=360 px, blurred, has a backdrop, Escape handling, focus trap/return and button-triggered opening; a left-edge swipe is an additional convenience, never the only path. Category flips are 460 ms, click/tap controlled, keyboard button accessible, with explicit subcategory links; front/back inactive faces are inert and hidden from assistive technology. Reduced motion removes the flip/entry transitions.
+
+### Shared workspace refinements
+
+Discovery, lifestyle and delivery now share larger panel radii (20–22 px), more legible field/card type, consistent 46–52 px primary controls, and mobile spacing with safe-area padding. Discovery remains map + sheet; lifestyle/delivery remain map-first stacked layouts on mobile and two-column desktop layouts. Their interaction models intentionally differ until device/usability evidence supports a shared draggable sheet.
+
+### Theme and type
+
+Home uses a system UI stack fallback and brand Work Sans/Inter assets where already configured. Theme initializes from `prefers-color-scheme`; manual toggle remains available. This is not full Dynamic Type support on native OS; browser zoom and text scaling need manual QA. Dark theme is implemented, but per-control contrast and forced-colors behavior still need audit.
+
+### Current limits
+
+This is a React web interface, not a native iOS/Android component library. No Figma file, screenshot baseline, Storybook, device captures or automated browser visual checks exist. Category rows show the current French catalog subset in the home grid; full catalog remains accessible through the discovery flow. Do not claim WCAG AA or cross-device validation until the documented QA is run.
