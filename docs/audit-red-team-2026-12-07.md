@@ -1,7 +1,7 @@
 # Contre-expertise Red Team — LocaSimple
 
 **Date de référence : 7 décembre 2026 (UTC)** · **Version examinée : `0bc9633a0a59f9cb5408b3dfb8afbce1e9bfbfc8`** · **PR #1**  
-**Verdict initial (audit du commit `0bc9633`) : NO GO production.** Après cet audit, une correction corrective a été commencée au commit `3e4b1ae` et poursuivie dans le code courant : les modes inconnus ne sont plus silencieusement transformés en trajet voiture; un registre strict et des tests de non-régression ont été ajoutés. Cela réduit R-01 mais ne prouve pas la configuration des providers ni la couverture de transport; verdict actuel reste NO GO production. Cette revue est une analyse technique sur dépôt et preuves CI, non un audit juridique, un pentest externe, un test utilisateur, ni une signature de 14 personnes réelles.
+**Verdict initial (audit du commit `0bc9633`) : NO GO production.** Après cet audit, une correction corrective a été commencée au commit `3e4b1ae` et poursuivie dans le code courant : les modes inconnus ne sont plus silencieusement transformés en trajet voiture; un registre strict et des tests de non-régression ont été ajoutés. Cela réduit R-01 et ses tests ont passé la CI au commit `b247e2b`; cela ne prouve pas la configuration runtime des providers ni la couverture de transport. Verdict actuel reste NO GO production. Cette revue est une analyse technique sur dépôt et preuves CI, non un audit juridique, un pentest externe, un test utilisateur, ni une signature de 14 personnes réelles.
 
 ## 1. Synthèse exécutive
 
@@ -11,7 +11,7 @@ La validation récente a levé les régressions responsive testées et les viola
 
 | ID | Risque / preuve principale | Sévérité | Confiance |
 |---|---|---|---|
-| R-01 | Au commit audité, les autres modes retombaient sur voiture; correctif strict ajouté au commit `3e4b1ae`, vérification CI post-correctif en cours. Providers et couverture de transport restent non prouvés. | Bloquant jusqu’au retest et à la configuration | Certain — code + tests |
+| R-01 | Au commit audité, les autres modes retombaient sur voiture; correctif strict au commit `b247e2b`, tests locaux et CI verts. Providers et couverture de transport runtime restent non prouvés. | Majeur jusqu’à preuve des providers réels | Certain — code + CI |
 | R-02 | Aucun fournisseur de transit, ferry, taxi, covoiturage ou itinéraire multimodal recensé dans le registre fournisseur (`providers.ts`). | Bloquant | Certain — code audité; couverture territoriale exacte à vérifier |
 | R-03 | CI ne déploie/teste pas la production, ne lance ni Lighthouse ni tests cross-browser (`.github/workflows/ci.yml`). | Critique | Certain |
 | R-04 | Accessibilité: axe sérieux/critique n’est vérifié que sur la home, avec un seul navigateur; aucun audit manuel. | Critique | Certain |
@@ -38,7 +38,7 @@ Les intitulés ci-dessous sont des **rôles d’analyse simulés**, pas des pers
 
 ### 2.3 Senior UI/UX Engineer / Frontend Lead — « lu, contesté »
 - **FE-01 — Majeur / Certain.** La source de vérité n’est pas un store global unique : état racine dans `App.tsx`, état de comparaison Quotidien dans `LifestyleWorkspace.tsx`, état Livraison dans `DeliveryWorkspace.tsx`, flip de catégories dans `HomeDashboard.tsx`. **Test :** suivre `useState`/`localStorage` par composant et comparer avec les mutations dans App. **Impact :** propagation et restauration inter-vues partielles. **Action :** spécifier les slices et événements, puis migrer seulement les états partagés; test refresh/back sur chaque slice.
-- **FE-02 — Bloquant / Certain au commit audité, corrigé dans le code courant.** Au commit `0bc9633`, `profileForMode` retournait `driving` pour tout mode différent de « Vélo » ou « À pied ». Au commit correctif `3e4b1ae`, `src/services/providers.ts` utilise un registre strict et lève une erreur explicite pour les modes inconnus; `src/services/providers.test.ts` couvre Bus, Tramway, Taxi/VTC, Covoiturage, Navibus, Féerie et valeur vide. **Retest de clôture :** le run CI post-commit doit passer; aucun provider ne doit être appelé pour ces modes. La configuration réelle des providers voiture/vélo/marche reste à vérifier.
+- **FE-02 — Bloquant / Certain au commit audité, corrigé dans le code courant.** Au commit `0bc9633`, `profileForMode` retournait `driving` pour tout mode différent de « Vélo » ou « À pied ». Au commit correctif `b247e2b`, `src/services/providers.ts` utilise un registre strict et lève une erreur explicite pour les modes inconnus; `src/services/providers.test.ts` couvre Bus, Tramway, Taxi/VTC, Covoiturage, Navibus, Féerie et valeur vide. **Retest :** 24 tests unitaires passent localement; CI push et pull_request sur `b247e2b` sont SUCCESS avec 5 tests E2E. Le test unitaire prouve le rejet par la fonction de mapping; aucune preuve réseau d’appel provider n’est incluse. La configuration réelle des providers voiture/vélo/marche reste à vérifier.
 - **FE-03 — Mineur / Certain.** Les appels de recherche gèrent annulation et timeout en partie; l’abort relay est ajouté à un contrôleur sans retirer explicitement son listener après succès. Nettoyer les listeners et tester annulation/recherche concurrente.
 
 ### 2.4 Senior DevOps / Platform Engineer — « lu, contesté »
@@ -96,7 +96,7 @@ Les intitulés ci-dessous sont des **rôles d’analyse simulés**, pas des pers
 
 | ID | Attendu vs constat | Reproduction / preuve | Sév. / statut | Correctif et clôture |
 |---|---|---|---|---|
-| D-01 | Au commit audité `0bc9633`, modes inconnus devenaient voiture; correctif strict et tests ajoutés dans `3e4b1ae` | `src/services/providers.test.ts`: Bus/Tramway/Taxi/Covoiturage/Navibus/Féerie doivent lever une erreur; CI post-correctif attendue | Bloquant / Retest en cours | Run CI vert sur le nouveau HEAD; vérifier aussi aucun appel réseau et provider configuré avant d’exposer un mode |
+| D-01 | Au commit audité `0bc9633`, modes inconnus devenaient voiture; mapping strict et tests ajoutés dans `b247e2b` | Unit tests passent; CI push/PR SUCCESS; tests d’intégration réseau non réalisés | Corrigé dans la fonction / couverture provider restante | Vérifier providers runtime avant d’activer tout mode; aucun mode non configuré ne doit apparaître actif |
 | D-02 | Layout sans overflow | CI run `47936269047` a trouvé #search overflow à 1024 px; `0bc9633` corrige topbar; run `47936546415` SUCCESS | Corrigé pour scénario / retest vert | Garder test; étendre orientation et navigateurs |
 | D-03 | Contraste clair/sombre sur l’app entière | axe CI ciblé home, `e2e/interaction.spec.ts` | Critique / Ouvert hors périmètre testé | axe sur vues/états et audit manuel; 0 serious/critical sur matrice définie |
 | D-04 | Source de vérité transversale | States dans App et composants enfants | Majeur / Ouvert | Persistance/back tests par état partagé |
