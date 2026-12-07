@@ -1,7 +1,7 @@
 # Contre-expertise Red Team — LocaSimple
 
 **Date de référence : 7 décembre 2026 (UTC)** · **Version examinée : `0bc9633a0a59f9cb5408b3dfb8afbce1e9bfbfc8`** · **PR #1**  
-**Verdict initial (audit du commit `0bc9633`) : NO GO production.** Après cet audit, une correction corrective a été commencée au commit `3e4b1ae` et poursuivie dans le code courant : les modes inconnus ne sont plus silencieusement transformés en trajet voiture; un registre strict et des tests de non-régression ont été ajoutés. Cela réduit R-01 et ses tests ont passé la CI au commit `b247e2b`; cela ne prouve pas la configuration runtime des providers ni la couverture de transport. Verdict actuel reste NO GO production. Cette revue est une analyse technique sur dépôt et preuves CI, non un audit juridique, un pentest externe, un test utilisateur, ni une signature de 14 personnes réelles.
+**Verdict initial (audit du commit `0bc9633`) : NO GO production.** Depuis, les modes inconnus sont rejetés explicitement et axe couvre maintenant les 4 pages en clair/sombre à 390 px. Le commit `5a6071f` passe CI push/PR (6 E2E) et Vercel Preview. Ces améliorations ne prouvent ni WCAG complet, ni la configuration runtime des providers, ni la couverture de transport. Verdict actuel reste NO GO production. Cette revue est une analyse technique sur dépôt et preuves CI, non un audit juridique, un pentest externe, un test utilisateur, ni une signature de 14 personnes réelles.
 
 ## 1. Synthèse exécutive
 
@@ -53,7 +53,7 @@ Les intitulés ci-dessous sont des **rôles d’analyse simulés**, pas des pers
 - **SEC-04 — À vérifier.** Pas de pentest externe, fuzzing, scan CSP/header ou configuration Vercel dans cette revue; risque CVSS non attribué faute de vulnérabilité démontrée.
 
 ### 2.6 Senior Accessibility Expert — « lu, contesté »
-- **A11Y-01 — Critique / Certain.** Le test axe existant porte sur la home en clair et sombre seulement (`e2e/interaction.spec.ts`), sans audit manuel VoiceOver/TalkBack, zoom, clavier complet ni pages secondaires. Les cinq E2E verts ne permettent pas de conclure WCAG 2.2 AA. **Action :** axe sur chaque page et états; audit clavier/lecteur d’écran; registre d’exceptions et retest.
+- **A11Y-01 — Critique / Certain.** Au commit audité, axe ne couvrait que la home. Correctif: `e2e/interaction.spec.ts` analyse désormais home, recherche, quotidien et livraison, clair/sombre à 390 px; après corrections des contrastes et du nom accessible « Effacer le brouillon de tournée », CI sur `5a6071f` passe avec 6 E2E. Cela ne couvre pas tous les états/largeurs, lecteur d’écran réel, zoom ni WCAG 2.2 AA complet. **Action restante :** audit manuel VoiceOver/TalkBack, clavier, zoom, autres états/breakpoints; ne pas déclarer conformité complète.
 - **A11Y-02 — Majeur / Certain.** Les pavés utilisent un flip 3D. Le bouton de flip est accessible, mais ordre de focus et annonces après bascule nécessitent test réel; la transformation visuelle ne garantit pas l’alternative accessible. **Action :** test clavier/lecteur d’écran et option liste persistante sans animation.
 - **A11Y-03 — À vérifier.** Contraste des tokens est partiellement automatisé; aucun rapport de contraste exhaustif pour cartes, disabled/loading, focus, erreur et composants non-home.
 
@@ -62,7 +62,7 @@ Les intitulés ci-dessous sont des **rôles d’analyse simulés**, pas des pers
 - **PERF-02 — Majeur / À vérifier.** Pas de preuve réseau 3G/CPU ralenti, mémoire ou 60 fps. `maplibre-gl` et composants cartographiques doivent être mesurés sur appareils modestes avant affirmation de fluidité.
 
 ### 2.8 Senior QA / Test Lead — « lu, contesté »
-- **QA-01 — Majeur / Certain.** La CI valide les tests unitaires existants (14) et 5 scénarios E2E Chromium, dont responsiveness à large éventail de largeurs pour home et quatre vues sur sous-ensemble, drawer/theme, navigation, contrôles carte et axe home. Aucun navigateur Firefox/WebKit, orientation, état hors ligne, permission denied complète ni parcours transport étendu n’est dans ce pipeline. **Action :** matrice et fixtures reproductibles, pas de test « mode » sans provider réel.
+- **QA-01 — Majeur / Certain.** La CI valide actuellement 24 tests unitaires et 6 scénarios E2E Chromium, dont responsiveness à large éventail de largeurs pour home et quatre vues sur sous-ensemble, drawer/theme, navigation, contrôles carte et axe des 4 pages en clair/sombre à 390 px. Aucun navigateur Firefox/WebKit, orientation, état hors ligne, permission denied complète ni parcours transport étendu n’est dans ce pipeline. **Action :** matrice et fixtures reproductibles, pas de test « mode » sans provider réel.
 - **QA-02 — Certain.** Les preuves CI au commit vérifié : workflow `Web quality and responsive checks`, runs push/PR SUCCESS; un run antérieur échouait au point 1024 px sur topbar, corrigé par `0bc9633`; run suivant vert. Cela prouve seulement scénarios définis.
 
 ### 2.9 Senior Data & Privacy Officer — « lu, contesté »
@@ -185,10 +185,10 @@ Délais proposés pour planification, non engagements de capacité ou de mise en
 ## 8. Preuves et limites de l’audit
 
 - Code examiné au commit `0bc9633`, notamment `src/App.tsx`, `src/services/providers.ts`, `src/services/poiProvider.ts`, `src/features/{home,delivery,lifestyle,map,discovery}`, `src/styles.css`, `e2e/interaction.spec.ts`, `.github/workflows/ci.yml`, `package.json`.
-- GitHub PR #1 : https://github.com/pivori-app/apps-locasimple/pull/1 — au commit audité, `verify`, `Vercel` et `Vercel Preview Comments` étaient SUCCESS.
-- Run push CI : https://github.com/pivori-app/apps-locasimple/actions/runs/47936546415 — 5 E2E passés.
-- Run PR CI : https://github.com/pivori-app/apps-locasimple/actions/runs/47936557178 — SUCCESS.
-- Preview associée au déploiement vérifié : https://vercel.com/pivoris-projects-c21681dc/locasimple/8Caqb6ueonjBY1Yd2t7t1g9aajv7
+- GitHub PR #1 : https://github.com/pivori-app/apps-locasimple/pull/1 — pour le correctif d’accessibilité au commit `5a6071f`, `verify`, `Vercel` et `Vercel Preview Comments` sont SUCCESS.
+- Run push CI : https://github.com/pivori-app/apps-locasimple/actions/runs/47942732494 — 6 E2E passés (inclut axe clair/sombre pour les 4 pages à 390 px).
+- Run PR CI : https://github.com/pivori-app/apps-locasimple/actions/runs/47942743658 — SUCCESS.
+- Preview Vercel associée : https://vercel.com/pivoris-projects-c21681dc/locasimple/9QciSpJAwTEHMYSyWUiXQFq77o7q (PASS).
 - `npm audit --omit=dev --audit-level=high`: 0 production vulnerabilities signalées au 2026-12-07; audit complet non établi.
 - Pas de mesures Lighthouse/Web Vitals, captures multiplateformes, test utilisateur, scan externe, pentest ni accès à la configuration privée GitHub/Vercel dans les preuves disponibles.
 
