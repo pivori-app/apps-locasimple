@@ -25,7 +25,7 @@ test('all four pages render without horizontal overflow on compact, tablet and d
 });
 
 test('drawer supports focus, escape and all three persistent theme modes',async({page})=>{
-  await page.setViewportSize({width:390,height:844});await page.goto('/#home');
+  await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});await page.goto('/#home');
   const menu=page.getByRole('button',{name:'Ouvrir le menu principal'});await menu.click();
   await expect(page.getByRole('dialog',{name:'Menu principal'})).toBeVisible();
   await expect(page.getByRole('button',{name:'Fermer le menu'})).toBeFocused();

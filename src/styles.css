@@ -71,3 +71,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .workspace .is-live-map .maplibregl-ctrl-group{background:var(--surface);border-color:var(--border)}
 @media(prefers-reduced-motion:no-preference){.app{transition:background-color 180ms ease-out,color 180ms ease-out}.app .map-canvas:not(.is-live-map) .map-grid{background-size:calc(95px / var(--mock-zoom,1)) calc(95px / var(--mock-zoom,1));transition:background-size .18s ease-out}}
 @media(prefers-reduced-motion:reduce){:root{transition:none!important}}
+/* Footer secondary copy meets AA on both semantic page backgrounds. */
+.app>.footer,.app>.footer a,.app>.footer>span:first-child{color:#526174}
+:root[data-theme=dark] .app>.footer,:root[data-theme=dark] .app>.footer a,:root[data-theme=dark] .app>.footer>span:first-child{color:#c2ccda}
