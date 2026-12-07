@@ -10,7 +10,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Verification: `npm run test && npm run lint && npm run build`.
+Verification: `npm run typecheck && npm run lint && npm run test && npm run build`. Browser checks: `npm run test:e2e` (Playwright Chromium install required). GitHub Actions runs the quality suite on pushes and PRs; the linked Vercel Git integration provides PR previews and production builds from its configured `main` branch.
 
 ## Honest scope
 
