@@ -26,6 +26,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .dark .map-provider-empty{background:#111a28;color:#c2ccda}
 .dark .map-provider-empty b{color:#f1f5f9}
 .dark .map-provider-empty .maplibre-icon{color:#93c5fd}
+.dark .local-badge{color:#c2ccda;background:#182234}
+.dark .saved-places-heading>b{color:#f1f5f9}
+.dark .footer{background:var(--bg);color:#c2ccda}
+.dark .footer a,.dark .footer>span:first-child{color:#c2ccda}
 @media(max-width:800px){
   .topbar{padding-left:max(13px,var(--safe-left));padding-right:max(13px,var(--safe-right));padding-top:var(--safe-top);height:calc(65px + var(--safe-top));flex:none}
   .nav{top:calc(65px + var(--safe-top));padding-left:max(20px,var(--safe-left));padding-right:max(20px,var(--safe-right))}
