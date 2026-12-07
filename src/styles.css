@@ -19,7 +19,7 @@ button,a{touch-action:manipulation}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
 /* Minimum readable foregrounds for small supporting text on neutral surfaces. */
 .brand-name small,.field-label,.category-select small,.open-navigation small,.panel-bottom>p{color:#526174}
-.dark .brand-name small,.dark .field-label,.dark .category-select small,.dark .open-navigation small,.dark .panel-bottom>p{color:#c2ccda}
+.dark .brand-name small,.dark .brand-name>span,.dark .field-label,.dark .eyebrow,.dark .category-select small,.dark .open-navigation small,.dark .panel-bottom>p{color:#c2ccda}
 @media(max-width:800px){
   .topbar{padding-left:max(13px,var(--safe-left));padding-right:max(13px,var(--safe-right));padding-top:var(--safe-top);height:calc(65px + var(--safe-top));flex:none}
   .nav{top:calc(65px + var(--safe-top));padding-left:max(20px,var(--safe-left));padding-right:max(20px,var(--safe-right))}
