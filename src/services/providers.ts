@@ -43,4 +43,15 @@ export async function getRoute(origin: LngLat, destination: LngLat, profile: 'dr
   if (!route?.geometry?.coordinates?.length) throw new Error('Aucun itinéraire disponible pour cette destination.');
   return { distance: route.distance, duration: route.duration, geometry: route.geometry };
 }
-export function profileForMode(mode: string): 'driving'|'cycling'|'walking' { return mode === 'Vélo' ? 'cycling' : mode === 'À pied' ? 'walking' : 'driving'; }
+export type RoutingProfile = 'driving' | 'cycling' | 'walking';
+const routingProfiles: Record<string, RoutingProfile> = {
+  'Voiture': 'driving',
+  'Vélo': 'cycling',
+  'À pied': 'walking',
+};
+/** Never silently turn an unsupported transport mode into a car route. */
+export function profileForMode(mode: string): RoutingProfile {
+  const profile = routingProfiles[mode];
+  if (!profile) throw new Error(`Le mode « ${mode} » n’a pas de profil d’itinéraire configuré.`);
+  return profile;
+}
